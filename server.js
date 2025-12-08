@@ -84,6 +84,7 @@ const http = require("http");
 const config = require("./config");
 const { greet } = require("./utils");*/
 //ES Module
+/*
 import http from "http";
 import { config } from "./config.js";
 import { greet } from "./utils.js";
@@ -109,4 +110,73 @@ const server = http.createServer((req, res) => {
 
 server.listen(config.port, () => {
     console.log(`${config.appName} running at http://localhost:${config.port}`);
+});*/
+import express from "express";
+import { readDB, writeDB } from "./fileOps.js";
+
+const app = express();
+
+// Parse JSON body
+app.use(express.json());
+
+// ------------------------
+//      ROUTES
+// ------------------------
+
+// GET /users
+app.get("/users", async (req, res) => {
+    const db = await readDB();
+    res.json(db.users);
 });
+
+// GET /add?name=Janrelle
+app.get("/add", async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const name = url.searchParams.get("name");
+
+    if (!name) {
+        return res.status(400).json({ error: "name is required" });
+    }
+
+    const db = await readDB();
+
+    const newUser = {
+        id: Date.now(),
+        name,
+        createdAt: new Date().toISOString()
+    };
+
+    db.users.push(newUser);
+    await writeDB(db);
+
+    res.json({ message: "User added", user: newUser });
+});
+
+// GET /find-user?id=123
+app.get("/find-user", async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const id = url.searchParams.get("id");
+
+    const db = await readDB();
+    const user = db.users.find(u => u.id.toString() === id);
+
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    res.json(user);
+});
+
+// GET /delete-users
+app.get("/delete-users", async (req, res) => {
+    const db = await readDB();
+    db.users = []; // clear users
+    await writeDB(db);
+
+    res.json({ message: "All users deleted" });
+});
+
+
+// ------------------------
+//     START SERVER
+// ------------------------
+app.listen(3000, () => console.log("Server running at http://localhost:3000"));
+
