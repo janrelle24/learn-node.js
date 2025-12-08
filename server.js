@@ -20,6 +20,7 @@ const server = http.createServer((req, res) =>{
 server.listen(PORT, () => {
     console.log(`Server listening at http://localhost:${PORT}`);
 });*/
+/*
 const http = require("http");
 
 const server = http.createServer((req, res) =>{
@@ -57,4 +58,55 @@ const server = http.createServer((req, res) =>{
 
 server.listen(3000, () => {
     console.log("Server running at http://localhost:3000");
+});*/
+
+//module
+/*
+const http = require("http");
+const config = require("./config");
+
+const server = http.createServer((req, res) =>{
+    if(req.url === "/"){
+        res.writeHead(200, { "Content-Type": "text/plain" });
+        res.end(`Welcome to ${config.appName} v${config.version} by ${config.author}`);
+    }else{
+        res.writeHead(404);
+        res.end("Not Found");
+    }
+});
+
+server.listen(config.port, () =>{
+    console.log(`${config.appName} running at http://localhost:${config.port}`);
+});*/
+//module excercise
+/*
+const http = require("http");
+const config = require("./config");
+const { greet } = require("./utils");*/
+//ES Module
+import http from "http";
+import { config } from "./config.js";
+import { greet } from "./utils.js";
+
+const server = http.createServer((req, res) => {
+
+    if (req.url === "/") {
+        res.writeHead(200, { "Content-Type": "text/plain" });
+
+        const greeting = greet(config.author);
+
+        res.end(
+            `${greeting}\n` +
+            `${config.appName} v${config.version}\n` +
+            `Environment: ${config.environment}`
+        );
+    } 
+    else {
+        res.writeHead(404);
+        res.end("Not Found");
+    }
+});
+
+server.listen(config.port, () => {
+    console.log(`${config.appName} running at http://localhost:${config.port}`);
 });
