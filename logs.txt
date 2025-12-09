@@ -1,0 +1,14 @@
+function timeStamp() { [native code] } - Server started on port 3000
+function timeStamp() { [native code] } - Attempt to add user: Janrelle
+function timeStamp() { [native code] } - User added: Janrelle (ID: 1765247596366)
+function timeStamp() { [native code] } - Server started on port 3000
+function timeStamp() { [native code] } - Attempt to add user: Boboy
+function timeStamp() { [native code] } - User added: Boboy (ID: 1765247612451)
+function timeStamp() { [native code] } - Server started on port 3000
+function timeStamp() { [native code] } - Attempt to add user: Boboy
+function timeStamp() { [native code] } - User added: Boboy (ID: 1765247615097)
+function timeStamp() { [native code] } - Server started on port 3000
+function timeStamp() { [native code] } - GET /users
+function timeStamp() { [native code] } - Finding user with ID: 1765247612451
+function timeStamp() { [native code] } - User found: 1765247612451
+function timeStamp() { [native code] } - GET /users

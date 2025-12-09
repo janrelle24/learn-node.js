@@ -113,6 +113,7 @@ server.listen(config.port, () => {
 });*/
 import express from "express";
 import { readDB, writeDB } from "./fileOps.js";
+import { log } from "./logger.js";
 
 const app = express();
 
@@ -125,6 +126,7 @@ app.use(express.json());
 
 // GET /users
 app.get("/users", async (req, res) => {
+    log("GET /users");
     const db = await readDB();
     res.json(db.users);
 });
@@ -134,7 +136,10 @@ app.get("/add", async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const name = url.searchParams.get("name");
 
+    log(`Attempt to add user: ${name}`);
+
     if (!name) {
+        log("Add failed: name missing");
         return res.status(400).json({ error: "name is required" });
     }
 
@@ -149,6 +154,7 @@ app.get("/add", async (req, res) => {
     db.users.push(newUser);
     await writeDB(db);
 
+    log(`User added: ${name} (ID: ${newUser.id})`);
     res.json({ message: "User added", user: newUser });
 });
 
@@ -157,20 +163,29 @@ app.get("/find-user", async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const id = url.searchParams.get("id");
 
+    log(`Finding user with ID: ${id}`);
+
     const db = await readDB();
     const user = db.users.find(u => u.id.toString() === id);
 
-    if (!user) return res.status(404).json({ error: "User not found" });
+    if (!user){
+        log(`User not found: ${id}`);
+        return res.status(404).json({ error: "User not found" });
+    } 
 
+    log(`User found: ${id}`);
     res.json(user);
 });
 
 // GET /delete-users
 app.get("/delete-users", async (req, res) => {
+    log("Deleting all users");
+
     const db = await readDB();
     db.users = []; // clear users
     await writeDB(db);
 
+    log("All users removed");
     res.json({ message: "All users deleted" });
 });
 
@@ -178,5 +193,8 @@ app.get("/delete-users", async (req, res) => {
 // ------------------------
 //     START SERVER
 // ------------------------
-app.listen(3000, () => console.log("Server running at http://localhost:3000"));
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+    log("Server started on port 3000");
+});
 
